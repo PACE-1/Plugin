@@ -561,6 +561,7 @@ define(['baseView', 'loading', 'emby-input', 'emby-button', 'emby-checkbox', 'em
         { parent: 'SeerrEnabled', off: ['true'], fields: ['DefaultSeerrOffNote'] },
         { parent: 'SeerrEnabled', fields: ['CalendarAdminsOnly', 'CalendarDaysBack', 'CalendarDaysAhead', 'CalendarCacheMinutes', 'ArrInclude4kServers', 'StuckDownloadNotify', 'StuckDownloadStalledHours', 'DefaultShowCalendarButton', 'DefaultCalendarHeading', 'DefaultCalendarStyle', 'DefaultCalendarWeekStart', 'DefaultCalendarScope', 'DefaultCalendarShowEpisodes', 'DefaultCalendarShowMovies', 'DefaultCalendarLibraryPicker', 'DefaultCalendarIncludeUnmonitored', 'DefaultCalendarShowSpecials', 'DefaultCalendarShowBadges', 'DefaultCalendarColorBy', 'DefaultCalendarImageType', 'DefaultCalendarSpoilerSafe', 'DefaultCalendarSelectAction', 'DefaultCalendarRequestButton', 'DefaultCalendarReminders', 'DefaultCalendarRowSeeAll', 'DefaultShowNextAirDate'] },
         { parent: 'StuckDownloadNotify', fields: ['StuckDownloadStalledHours'] },
+        { parent: 'LeavingSoonEnabled', fields: ['LeavingSoonInactiveDays', 'LeavingSoonGraceDays', 'LeavingSoonKeepAdminsOnly', 'LeavingSoonLibraryPicker'] },
         { parent: 'LiveTvDetectIncompleteRecordings', fields: ['LiveTvAutoRecordCompleteShowing', 'LiveTvDeleteIncompleteCopies', 'LiveTvIncompleteThresholdPercent'] },
         { parent: 'MdblistOfficialListsEnabled', fields: ['MdblistOfficialListsMaxItems'] },
         { parent: 'SmartSearchEnabled', fields: ['SmartSearchModel', 'SmartSearchEpisodes'] },
@@ -3142,6 +3143,11 @@ define(['baseView', 'loading', 'emby-input', 'emby-button', 'emby-checkbox', 'em
             view.querySelector('#RecommendationsProviderEnabled').checked = config.RecommendationsProviderEnabled !== false;
             view.querySelector('#StudioLogosEnabled').checked = config.StudioLogosEnabled !== false;
             view.querySelector('#StudioLogosMaxAgeDays').value = config.StudioLogosMaxAgeDays || 30;
+            view.querySelector('#LeavingSoonEnabled').checked = config.LeavingSoonEnabled === true;
+            view.querySelector('#LeavingSoonInactiveDays').value = config.LeavingSoonInactiveDays != null ? config.LeavingSoonInactiveDays : 90;
+            view.querySelector('#LeavingSoonGraceDays').value = config.LeavingSoonGraceDays != null ? config.LeavingSoonGraceDays : 14;
+            view.querySelector('#LeavingSoonKeepAdminsOnly').checked = config.LeavingSoonKeepAdminsOnly === true;
+            loadLibraryPicker(view, '#LeavingSoonLibraryPicker', 'leavingSoonLibraryCb', config.LeavingSoonLibraryIds || []);
             view.querySelector('#AnimeMarkersEnabled').checked = config.AnimeMarkersEnabled === true;
             view.querySelector('#AnimeMarkerRecapLookup').checked = config.AnimeMarkerRecapLookup !== false;
             view.querySelector('#AnimeAudioMarkersEnabled').checked = config.AnimeAudioMarkersEnabled === true;
@@ -3587,6 +3593,15 @@ define(['baseView', 'loading', 'emby-input', 'emby-button', 'emby-checkbox', 'em
             config.RecommendationsProviderEnabled = view.querySelector('#RecommendationsProviderEnabled').checked;
             config.StudioLogosEnabled = view.querySelector('#StudioLogosEnabled').checked;
             config.StudioLogosMaxAgeDays = parseInt(view.querySelector('#StudioLogosMaxAgeDays').value, 10) || 30;
+            config.LeavingSoonEnabled = view.querySelector('#LeavingSoonEnabled').checked;
+            config.LeavingSoonInactiveDays = wholeNumberIn(view.querySelector('#LeavingSoonInactiveDays').value, 1, 3650, 90);
+            config.LeavingSoonGraceDays = wholeNumberIn(view.querySelector('#LeavingSoonGraceDays').value, 1, 365, 14);
+            config.LeavingSoonKeepAdminsOnly = view.querySelector('#LeavingSoonKeepAdminsOnly').checked;
+            // Only read once the picker has drawn, so a save during its load keeps the stored list.
+            if (view.querySelector('#LeavingSoonLibraryPicker .leavingSoonLibraryCb')) {
+                config.LeavingSoonLibraryIds = Array.prototype.slice.call(view.querySelectorAll('.leavingSoonLibraryCb:checked'))
+                    .map(function (cb) { return cb.getAttribute('data-id'); });
+            }
             config.AnimeMarkersEnabled = view.querySelector('#AnimeMarkersEnabled').checked;
             config.AnimeMarkerRecapLookup = view.querySelector('#AnimeMarkerRecapLookup').checked;
             config.AnimeAudioMarkersEnabled = view.querySelector('#AnimeAudioMarkersEnabled').checked;
