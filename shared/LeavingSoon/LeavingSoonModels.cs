@@ -113,10 +113,14 @@ public sealed class LeavingSoonSnapshot
 /// per row so titles in other libraries are dropped before any item query. Null, or an answer
 /// of null, when the server can't tell, which leaves it all to <paramref name="Visible"/>.
 /// </param>
+/// <param name="UserId">The user's id, in one spelling per server, which keeps their deletion requests apart from other users'.</param>
+/// <param name="UserName">The name the admin's queue shows next to a request.</param>
 public sealed record LeavingSoonViewer(
     bool IsAdmin,
     Func<IReadOnlyList<string>, IReadOnlyDictionary<string, LeavingSoonVisibleItem>> Visible,
-    Func<IReadOnlyCollection<string>?>? Libraries = null);
+    Func<IReadOnlyCollection<string>?>? Libraries = null,
+    string UserId = "",
+    string UserName = "");
 
 /// <summary>An item the viewer can see: the id its card carries, and a builder for the card.</summary>
 public sealed record LeavingSoonVisibleItem(string ClientId, Func<object> Card);
@@ -164,6 +168,15 @@ public class LeavingSoonItemResponse
 
     [JsonPropertyName("canKeep")]
     public bool CanKeep { get; set; }
+
+    /// <summary>Whether the user may ask for this title to be deleted: requests are on, and they have none open for it.</summary>
+    [JsonPropertyName("canRequestDelete")]
+    public bool CanRequestDelete { get; set; }
+
+    /// <summary>The user's own request for this title, once they made one.</summary>
+    [JsonPropertyName("requestState")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public LeavingSoonRequestState? RequestState { get; set; }
 }
 
 /// <summary>The answer to Keep.</summary>
