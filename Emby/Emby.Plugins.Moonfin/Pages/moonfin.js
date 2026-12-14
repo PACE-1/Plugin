@@ -703,7 +703,8 @@ define(['baseView', 'loading', 'emby-input', 'emby-button', 'emby-checkbox', 'em
         if (!picker) return;
         picker.innerHTML = '<div style="padding:8px;color:rgba(128,128,128,0.5);font-size:0.9em;">Loading...</div>';
         var userId = ApiClient.getCurrentUserId();
-        ApiClient.getUserViews(userId).then(function (result) {
+        // Hidden ones too, or a library the admin hid from their own home would drop out of the saved list.
+        ApiClient.getUserViews({ IncludeHidden: true }, userId).then(function (result) {
             var items = result.Items || [];
             if (items.length === 0) {
                 picker.innerHTML = '<div style="padding:8px;color:rgba(128,128,128,0.5);font-size:0.9em;">No libraries found.</div>';
